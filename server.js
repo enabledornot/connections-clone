@@ -1,101 +1,107 @@
 const express = require('express');
 const path = require('path');
+const config = require('dotenv').config();
+const { MongoClient } = require('mongodb');
 
-let default_pattern = {
-    "print_date": "2026-10-26",
-    "categories": [
-        {
-            "title": "RESPONSES TO \"HOW ARE YOU?\"",
-            "cards": [
-                {
-                    "content": "CHILLING",
-                    "position": 2
-                },
-                {
-                    "content": "MANAGING",
-                    "position": 10
-                },
-                {
-                    "content": "NOT BAD",
-                    "position": 15
-                },
-                {
-                    "content": "SAME OLD",
-                    "position": 12
-                }
-            ]
-        },
-        {
-            "title": "KINDS OF MATS",
-            "cards": [
-                {
-                    "content": "PRAYER",
-                    "position": 7
-                },
-                {
-                    "content": "WELCOME",
-                    "position": 0
-                },
-                {
-                    "content": "WRESTLING",
-                    "position": 11
-                },
-                {
-                    "content": "YOGA",
-                    "position": 4
-                }
-            ]
-        },
-        {
-            "title": "AKC DOG BREED GROUPS",
-            "cards": [
-                {
-                    "content": "HERDING",
-                    "position": 14
-                },
-                {
-                    "content": "HOUND",
-                    "position": 9
-                },
-                {
-                    "content": "SPORTING",
-                    "position": 6
-                },
-                {
-                    "content": "TOY",
-                    "position": 3
-                }
-            ]
-        },
-        {
-            "title": "HORROR MOVIES WITH LAST LETTER CHANGED",
-            "cards": [
-                {
-                    "content": "HALLOWEEK",
-                    "position": 1
-                },
-                {
-                    "content": "HOSTED",
-                    "position": 13
-                },
-                {
-                    "content": "JAWN",
-                    "position": 5
-                },
-                {
-                    "content": "PSYCHS",
-                    "position": 8
-                }
-            ]
-        }
-    ]
-}
+const client = new MongoClient(process.env.MONGODB_URI);
+let cards;
+// let default_pattern = {
+//     "print_date": "2026-10-26",
+//     "categories": [
+//         {
+//             "title": "RESPONSES TO \"HOW ARE YOU?\"",
+//             "cards": [
+//                 {
+//                     "content": "CHILLING",
+//                     "position": 2
+//                 },
+//                 {
+//                     "content": "MANAGING",
+//                     "position": 10
+//                 },
+//                 {
+//                     "content": "NOT BAD",
+//                     "position": 15
+//                 },
+//                 {
+//                     "content": "SAME OLD",
+//                     "position": 12
+//                 }
+//             ]
+//         },
+//         {
+//             "title": "KINDS OF MATS",
+//             "cards": [
+//                 {
+//                     "content": "PRAYER",
+//                     "position": 7
+//                 },
+//                 {
+//                     "content": "WELCOME",
+//                     "position": 0
+//                 },
+//                 {
+//                     "content": "WRESTLING",
+//                     "position": 11
+//                 },
+//                 {
+//                     "content": "YOGA",
+//                     "position": 4
+//                 }
+//             ]
+//         },
+//         {
+//             "title": "AKC DOG BREED GROUPS",
+//             "cards": [
+//                 {
+//                     "content": "HERDING",
+//                     "position": 14
+//                 },
+//                 {
+//                     "content": "HOUND",
+//                     "position": 9
+//                 },
+//                 {
+//                     "content": "SPORTING",
+//                     "position": 6
+//                 },
+//                 {
+//                     "content": "TOY",
+//                     "position": 3
+//                 }
+//             ]
+//         },
+//         {
+//             "title": "HORROR MOVIES WITH LAST LETTER CHANGED",
+//             "cards": [
+//                 {
+//                     "content": "HALLOWEEK",
+//                     "position": 1
+//                 },
+//                 {
+//                     "content": "HOSTED",
+//                     "position": 13
+//                 },
+//                 {
+//                     "content": "JAWN",
+//                     "position": 5
+//                 },
+//                 {
+//                     "content": "PSYCHS",
+//                     "position": 8
+//                 }
+//             ]
+//         }
+//     ]
+// }
 
 let patternsCache = {};
 
 async function getBoard(date) {
     if (!date) {
-        return default_pattern;
+        let result = await cards.find().toArray();
+        console.log(result);
+        return result[0];
     }
 
     if (patternsCache[date]) {
@@ -189,7 +195,9 @@ app.post('/api/submit_guess', async (req, res) => {
     return res.json(await processGuess(date, guesses));
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
   console.log(`Server running at http://localhost:${PORT}`);
+  await client.connect();
+  cards = client.db('connections').collection('games');
 });
 
